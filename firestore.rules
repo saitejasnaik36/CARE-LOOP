@@ -1,0 +1,229 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'saitejasnaik36@gmail.com'
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprint: RecoverySession
+    function isValidRecoverySession(data) {
+      return data.keys().hasAll([
+          'ownerId', 'patientId', 'patientName', 'department', 'doctor',
+          'stage', 'language', 'summary', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'patientId', 'patientName', 'department', 'doctor',
+          'stage', 'language', 'summary', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.patientId is string && data.patientId.size() >= 1 && data.patientId.size() <= 32 && data.patientId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.patientName is string && data.patientName.size() >= 1 && data.patientName.size() <= 100 &&
+        data.department is string && data.department.size() >= 1 && data.department.size() <= 80 &&
+        data.doctor is string && data.doctor.size() >= 1 && data.doctor.size() <= 100 &&
+        data.stage is string && data.stage.size() >= 1 && data.stage.size() <= 100 &&
+        data.language in ['English', 'Hindi', 'Kannada', 'Multilingual'] &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 600 &&
+        data.status in ['disconnected', 'resumed', 'expired'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: AuditLogEntry
+    function isValidAuditLogEntry(data) {
+      return data.keys().hasAll([
+          'ownerId', 'actionType', 'patientId', 'reason', 'source',
+          'executionStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'actionType', 'patientId', 'reason', 'source',
+          'executionStatus', 'overrideReason', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.actionType is string && data.actionType.size() >= 1 && data.actionType.size() <= 80 &&
+        data.patientId is string && data.patientId.size() >= 1 && data.patientId.size() <= 32 && data.patientId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 400 &&
+        data.source is string && data.source.size() >= 1 && data.source.size() <= 160 &&
+        data.executionStatus in ['executed', 'escalated', 'overridden', 'blocked'] &&
+        (!('overrideReason' in data) || (data.overrideReason is string && data.overrideReason.size() <= 300)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: WaitlistEntry
+    function isValidWaitlistEntry(data) {
+      return data.keys().hasAll([
+          'ownerId', 'patientId', 'patientName', 'department', 'doctor',
+          'preferredSlot', 'priority', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'patientId', 'patientName', 'department', 'doctor',
+          'preferredSlot', 'priority', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.patientId is string && data.patientId.size() >= 1 && data.patientId.size() <= 32 && data.patientId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.patientName is string && data.patientName.size() >= 1 && data.patientName.size() <= 100 &&
+        data.department is string && data.department.size() >= 1 && data.department.size() <= 80 &&
+        data.doctor is string && data.doctor.size() >= 1 && data.doctor.size() <= 100 &&
+        data.preferredSlot is string && data.preferredSlot.size() >= 1 && data.preferredSlot.size() <= 80 &&
+        data.priority in ['High', 'Standard'] &&
+        data.status in ['waiting', 'offered', 'booked', 'declined'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: SimulationRun
+    function isValidSimulationRun(data) {
+      return data.keys().hasAll([
+          'ownerId', 'scenarioId', 'scenarioTitle', 'incomingEvent',
+          'decision', 'escalated', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'scenarioId', 'scenarioTitle', 'incomingEvent',
+          'decision', 'escalated', 'createdAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        data.scenarioId is string && data.scenarioId.size() >= 1 && data.scenarioId.size() <= 64 && data.scenarioId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.scenarioTitle is string && data.scenarioTitle.size() >= 1 && data.scenarioTitle.size() <= 120 &&
+        data.incomingEvent is string && data.incomingEvent.size() >= 1 && data.incomingEvent.size() <= 600 &&
+        data.decision is string && data.decision.size() >= 1 && data.decision.size() <= 600 &&
+        data.escalated is bool &&
+        data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: AdminRole
+    function isValidAdminRole(data) {
+      return data.keys().hasAll(['role', 'createdAt']) &&
+        data.keys().hasOnly(['role', 'createdAt']) &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    // Collection: /recoverySessions/{sessionId}
+    match /recoverySessions/{sessionId} {
+      allow get: if isVerifiedUser() && isValidId(sessionId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(sessionId) &&
+        isValidRecoverySession(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(sessionId) &&
+        isValidRecoverySession(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().ownerId == request.auth.uid &&
+            existing().status == 'disconnected' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'stage', 'summary', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(sessionId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /auditLogs/{logId}
+    match /auditLogs/{logId} {
+      allow get: if isVerifiedUser() && isValidId(logId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(logId) &&
+        isValidAuditLogEntry(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(logId) &&
+        isValidAuditLogEntry(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().ownerId == request.auth.uid &&
+            existing().executionStatus != 'overridden' &&
+            incoming().executionStatus == 'overridden' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['executionStatus', 'overrideReason', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(logId);
+    }
+
+    // Collection: /waitlistEntries/{entryId}
+    match /waitlistEntries/{entryId} {
+      allow get: if isVerifiedUser() && isValidId(entryId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(entryId) &&
+        isValidWaitlistEntry(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(entryId) &&
+        isValidWaitlistEntry(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().ownerId == request.auth.uid &&
+            existing().status != 'booked' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'preferredSlot', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(entryId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /simulationRuns/{runId}
+    match /simulationRuns/{runId} {
+      allow get: if isVerifiedUser() && isValidId(runId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(runId) &&
+        isValidSimulationRun(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(runId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // Collection: /admins/{userId}
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(userId) && isValidAdminRole(incoming()) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+  }
+}

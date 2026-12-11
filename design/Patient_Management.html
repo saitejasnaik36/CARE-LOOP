@@ -1,0 +1,346 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Management — MedCore AI Hospital Receptionist</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="810457d292b9d516===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#002A78',
+        'dark-navy': '#142B4A',
+        'on-dark-navy': '#FFFFFF',
+        'secondary': '#0D9488',
+        'on-secondary': '#00201D',
+        'secondary-container': '#E6FAF8',
+        'on-secondary-container': '#003732',
+        'surface': '#F5F8FC',
+        'on-surface': '#1E293B',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1E293B',
+        'surface-subtle': '#ECF1FF',
+        'on-surface-subtle': '#263143',
+        'on-surface-muted': '#545F73',
+        'outline': '#CBD5E1',
+        'outline-subtle': '#E2E8F0',
+        'critical': '#DC2626',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#93000B',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'success': '#16A34A',
+        'on-success': '#002109',
+        'success-container': '#ECFDF3',
+        'on-success-container': '#005320',
+        'info': '#2563EB',
+        'on-info': '#FFFFFF',
+        'info-container': '#DBE1FF',
+        'on-info-container': '#002A78',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-dark-navy/40 z-30 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 w-64 min-h-screen bg-surface-card border-r border-outline-subtle flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter shrink-0">
+      <div class="flex flex-col">
+        <div class="h-16 px-xl flex items-center justify-between border-b border-outline-subtle">
+          <div class="flex items-center gap-md">
+            <div class="w-9 h-9 rounded bg-dark-navy text-on-dark-navy flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_hospital</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-dark-navy leading-tight">St. Jude Medical</span>
+              <span class="font-label text-label-sm text-on-surface-muted">MedCore AI Reception</span>
+            </div>
+          </div>
+          <button type="button" class="lg:hidden p-xs rounded text-on-surface-muted hover:bg-surface-subtle" onclick="toggleSidebar()" aria-label="Close navigation">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary Navigation" class="p-md flex flex-col gap-xs">
+          <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">dashboard</span><span>Overview</span></span>
+          </a>
+          <a href="../live-ai-conversations/LiveAIConversations.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">forum</span><span>Live AI Conversations</span></span>
+            <span class="inline-flex items-center justify-center px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">18</span>
+          </a>
+          <a href="../patient-management/PatientManagement.html" class="flex items-center justify-between px-md py-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">groups</span><span>Patient Management</span></span>
+          </a>
+          <a href="../appointment-management/AppointmentManagement.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">calendar_month</span><span>Appointment Management</span></span>
+          </a>
+          <a href="../emergency-escalations/EmergencyEscalations.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-critical" aria-hidden="true">emergency</span><span>Emergency &amp; Escalations</span></span>
+            <span class="inline-flex items-center justify-center px-sm py-xs rounded-full bg-critical text-on-critical font-label text-label-sm tabular-nums">2</span>
+          </a>
+          <a href="../call-history/CallHistory.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">history</span><span>Call History</span></span>
+          </a>
+          <a href="../conversation-analytics/ConversationAnalytics.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">monitoring</span><span>Conversation Analytics</span></span>
+          </a>
+          <a href="../human-receptionist-inbox/HumanReceptionistInbox.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">inbox</span><span>Human Receptionist Inbox</span></span>
+            <span class="inline-flex items-center justify-center px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">5</span>
+          </a>
+          <a href="../doctor-management/DoctorManagement.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">stethoscope</span><span>Doctor Management</span></span>
+          </a>
+          <a href="../department-management/DepartmentManagement.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">domain</span><span>Department Management</span></span>
+          </a>
+          <a href="../reports/Reports.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">assessment</span><span>Reports</span></span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">settings</span><span>Settings</span></span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-lg border-t border-outline-subtle bg-surface">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-title-md text-secondary shrink-0" aria-hidden="true">verified_user</span>
+          <p class="text-body-sm text-on-surface-muted text-pretty">AI assists triage &amp; scheduling. Emergency symptoms route immediately to clinical staff.</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 h-16 bg-surface-card border-b border-outline-subtle px-lg lg:px-2xl flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-md flex-1 max-w-xl">
+          <button type="button" class="lg:hidden p-sm rounded border border-outline-subtle text-on-surface hover:bg-surface" onclick="toggleSidebar()" aria-label="Open navigation">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined text-title-lg text-on-surface-muted absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="pt-search" type="search" placeholder="Search patients by name, ID, or phone..." oninput="searchPatients()" class="w-full pl-3xl pr-lg py-sm rounded bg-surface border border-outline-subtle text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          </div>
+        </div>
+        <div class="flex items-center gap-md lg:gap-xl">
+          <div class="hidden md:flex items-center gap-sm px-md py-xs rounded-full bg-success-container text-on-success-container">
+            <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span class="font-label text-label-md">AI System: Online</span>
+          </div>
+          <div class="hidden xl:flex flex-col items-end">
+            <span class="font-label text-label-md text-dark-navy tabular-nums">Dec 11, 2026</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">06:24 AM PST</span>
+          </div>
+          <div class="flex items-center gap-md pl-md border-l border-outline-subtle">
+            <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md shrink-0">ER</div>
+            <div class="hidden sm:flex flex-col">
+              <span class="font-title text-title-md text-dark-navy leading-tight">Dr. Elena Rostova</span>
+              <span class="text-body-sm text-on-surface-muted">Hospital Operations Lead</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-lg lg:p-2xl flex flex-col gap-2xl max-w-[1440px] w-full mx-auto">
+        <div>
+          <h1 class="font-headline text-headline-lg text-dark-navy">Patient Directory</h1>
+          <p class="text-body-md text-on-surface-muted mt-xs">Administrative patient records, appointment history, and AI/human interaction logs. Sensitive clinical notes are restricted.</p>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-2xl items-start">
+          <!-- Patient Directory Table (8 cols) -->
+          <section class="xl:col-span-8 bg-surface-card border border-outline-subtle rounded-lg shadow-sm overflow-hidden">
+            <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface border-b border-outline-subtle">
+                  <tr>
+                    <th scope="col" class="px-lg py-md"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted uppercase">Patient ID</span></th>
+                    <th scope="col" class="px-lg py-md"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted uppercase">Name</span></th>
+                    <th scope="col" class="px-lg py-md"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted uppercase">Age / Sex</span></th>
+                    <th scope="col" class="px-lg py-md"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted uppercase">Type</span></th>
+                    <th scope="col" class="px-lg py-md"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted uppercase">Last Interaction</span></th>
+                    <th scope="col" class="px-lg py-md"><span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted uppercase">Status</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-subtle">
+                  <tr onclick="selectPatient(&#39;PT-4821&#39;)" class="pt-row hover:bg-primary-container/30 cursor-pointer">
+                    <td class="px-lg py-md font-mono text-mono-sm text-dark-navy tabular-nums">PT-4821</td>
+                    <td class="px-lg py-md font-title text-title-md text-dark-navy">Eleanor Vance</td>
+                    <td class="px-lg py-md text-body-md tabular-nums">62 · F</td>
+                    <td class="px-lg py-md text-body-md">Existing</td>
+                    <td class="px-lg py-md font-mono text-mono-sm text-on-surface-muted">Today, 06:09 AM</td>
+                    <td class="px-lg py-md"><span class="px-md py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Active Call</span></td>
+                  </tr>
+                  <tr onclick="selectPatient(&#39;PT-4819&#39;)" class="pt-row hover:bg-primary-container/30 cursor-pointer">
+                    <td class="px-lg py-md font-mono text-mono-sm text-dark-navy tabular-nums">PT-4819</td>
+                    <td class="px-lg py-md font-title text-title-md text-dark-navy">Arthur Pendelton</td>
+                    <td class="px-lg py-md text-body-md tabular-nums">68 · M</td>
+                    <td class="px-lg py-md text-body-md">Existing</td>
+                    <td class="px-lg py-md font-mono text-mono-sm text-on-surface-muted">Today, 06:11 AM</td>
+                    <td class="px-lg py-md"><span class="px-md py-xs rounded-full bg-critical-container text-on-critical-container font-label text-label-md">Escalated</span></td>
+                  </tr>
+                  <tr onclick="selectPatient(&#39;PT-4790&#39;)" class="pt-row hover:bg-primary-container/30 cursor-pointer">
+                    <td class="px-lg py-md font-mono text-mono-sm text-dark-navy tabular-nums">PT-4790</td>
+                    <td class="px-lg py-md font-title text-title-md text-dark-navy">Priya Nair</td>
+                    <td class="px-lg py-md text-body-md tabular-nums">39 · F</td>
+                    <td class="px-lg py-md text-body-md">Existing</td>
+                    <td class="px-lg py-md font-mono text-mono-sm text-on-surface-muted">Today, 06:04 AM</td>
+                    <td class="px-lg py-md"><span class="px-md py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Handover</span></td>
+                  </tr>
+                  <tr onclick="selectPatient(&#39;PT-4825&#39;)" class="pt-row hover:bg-primary-container/30 cursor-pointer">
+                    <td class="px-lg py-md font-mono text-mono-sm text-dark-navy tabular-nums">PT-4825</td>
+                    <td class="px-lg py-md font-title text-title-md text-dark-navy">David Chen</td>
+                    <td class="px-lg py-md text-body-md tabular-nums">36 · M</td>
+                    <td class="px-lg py-md text-body-md">New</td>
+                    <td class="px-lg py-md font-mono text-mono-sm text-on-surface-muted">Today, 06:01 AM</td>
+                    <td class="px-lg py-md"><span class="px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-md">Active</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Patient Profile Panel (4 cols) -->
+          <aside class="xl:col-span-4 bg-surface-card border border-outline-subtle rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 id="prof-name" class="font-headline text-headline-md text-dark-navy">Eleanor Vance</h2>
+                <p id="prof-id" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">PT-4821 · +1 (415) 890-3412</p>
+              </div>
+              <span class="px-md py-xs rounded-full bg-surface text-dark-navy font-label text-label-md">Existing</span>
+            </div>
+
+            <div class="bg-surface rounded-lg p-lg flex flex-col gap-sm">
+              <div class="flex justify-between"><span class="text-body-sm text-on-surface-muted">Previous Appointments</span><span id="prof-appts" class="font-title text-title-md text-dark-navy tabular-nums">4 Visits</span></div>
+              <div class="flex justify-between"><span class="text-body-sm text-on-surface-muted">AI Conversations</span><span id="prof-ai" class="font-title text-title-md text-dark-navy tabular-nums">3 Calls</span></div>
+              <div class="flex justify-between"><span class="text-body-sm text-on-surface-muted">Human Interactions</span><span id="prof-human" class="font-title text-title-md text-dark-navy tabular-nums">1 Desk Follow-up</span></div>
+            </div>
+
+            <div>
+              <h3 class="font-title text-title-md text-dark-navy mb-sm">Recent Requests</h3>
+              <p id="prof-req" class="text-body-md text-on-surface">Cardiology follow-up with Dr. Sanjay Mehta (Tuesday morning slot requested).</p>
+            </div>
+
+            <div>
+              <h3 class="font-title text-title-md text-dark-navy mb-sm">Internal Administrative Notes</h3>
+              <p id="prof-notes" class="text-body-sm text-on-surface-muted bg-surface p-md rounded">Prefers morning appointments and SMS confirmation reminders.</p>
+            </div>
+
+            <div class="flex items-center gap-sm pt-md border-t border-outline-subtle text-body-sm text-on-surface-muted">
+              <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">lock</span>
+              <span>Clinical records hidden per administrative role permissions.</span>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const patients = {
+      'PT-4821': { name: 'Eleanor Vance', id: 'PT-4821 · +1 (415) 890-3412', appts: '4 Visits', ai: '3 Calls', human: '1 Desk Follow-up', req: 'Cardiology follow-up with Dr. Sanjay Mehta (Tuesday morning slot requested).', notes: 'Prefers morning appointments and SMS confirmation reminders.' },
+      'PT-4819': { name: 'Arthur Pendelton', id: 'PT-4819 · +1 (415) 602-9914', appts: '6 Visits', ai: '2 Calls', human: '2 ER Escalations', req: 'Immediate ER triage routed for chest tightness.', notes: 'Emergency contact on file notified.' },
+      'PT-4790': { name: 'Priya Nair', id: 'PT-4790 · +1 (415) 742-1180', appts: '2 Visits', ai: '2 Calls', human: '1 Billing Desk', req: 'Orthopaedics MRI pre-authorization verification.', notes: 'Insurance ID verified; awaiting payer confirmation.' },
+      'PT-4825': { name: 'David Chen', id: 'PT-4825 · +1 (415) 319-5504', appts: '0 Visits', ai: '1 Chat', human: '0', req: 'Paediatrics immunization visit for daughter with Dr. Morales.', notes: 'New family registration in progress.' }
+    };
+    function toggleSidebar() {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+    }
+    function selectPatient(id) {
+      const p = patients[id];
+      document.getElementById('prof-name').textContent = p.name;
+      document.getElementById('prof-id').textContent = p.id;
+      document.getElementById('prof-appts').textContent = p.appts;
+      document.getElementById('prof-ai').textContent = p.ai;
+      document.getElementById('prof-human').textContent = p.human;
+      document.getElementById('prof-req').textContent = p.req;
+      document.getElementById('prof-notes').textContent = p.notes;
+    }
+    function searchPatients() {
+      const q = document.getElementById('pt-search').value.toLowerCase().trim();
+      document.querySelectorAll('.pt-row').forEach(r => {
+        r.classList.toggle('hidden', q && !r.textContent.toLowerCase().includes(q));
+      });
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,560 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live AI Conversations — MedCore AI Hospital Receptionist</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="810457d292b9d516===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#002A78',
+        'dark-navy': '#142B4A',
+        'on-dark-navy': '#FFFFFF',
+        'secondary': '#0D9488',
+        'on-secondary': '#00201D',
+        'secondary-container': '#E6FAF8',
+        'on-secondary-container': '#003732',
+        'surface': '#F5F8FC',
+        'on-surface': '#1E293B',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#1E293B',
+        'surface-subtle': '#ECF1FF',
+        'on-surface-subtle': '#263143',
+        'on-surface-muted': '#545F73',
+        'outline': '#CBD5E1',
+        'outline-subtle': '#E2E8F0',
+        'critical': '#DC2626',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FFEDEA',
+        'on-critical-container': '#93000B',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'success': '#16A34A',
+        'on-success': '#002109',
+        'success-container': '#ECFDF3',
+        'on-success-container': '#005320',
+        'info': '#2563EB',
+        'on-info': '#FFFFFF',
+        'info-container': '#DBE1FF',
+        'on-info-container': '#002A78',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-dark-navy/40 z-30 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Persistent Left Sidebar Navigation -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 w-64 min-h-screen bg-surface-card border-r border-outline-subtle flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter shrink-0">
+      <div class="flex flex-col">
+        <div class="h-16 px-xl flex items-center justify-between border-b border-outline-subtle">
+          <div class="flex items-center gap-md">
+            <div class="w-9 h-9 rounded bg-dark-navy text-on-dark-navy flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_hospital</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-dark-navy leading-tight">St. Jude Medical</span>
+              <span class="font-label text-label-sm text-on-surface-muted">MedCore AI Reception</span>
+            </div>
+          </div>
+          <button type="button" class="lg:hidden p-xs rounded text-on-surface-muted hover:bg-surface-subtle" onclick="toggleSidebar()" aria-label="Close navigation">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary Navigation" class="p-md flex flex-col gap-xs">
+          <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">dashboard</span><span>Overview</span></span>
+          </a>
+          <a href="../live-ai-conversations/LiveAIConversations.html" class="flex items-center justify-between px-md py-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">forum</span><span>Live AI Conversations</span></span>
+            <span class="inline-flex items-center justify-center px-sm py-xs rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">18</span>
+          </a>
+          <a href="../patient-management/PatientManagement.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">groups</span><span>Patient Management</span></span>
+          </a>
+          <a href="../appointment-management/AppointmentManagement.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">calendar_month</span><span>Appointment Management</span></span>
+          </a>
+          <a href="../emergency-escalations/EmergencyEscalations.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-critical" aria-hidden="true">emergency</span><span>Emergency &amp; Escalations</span></span>
+            <span class="inline-flex items-center justify-center px-sm py-xs rounded-full bg-critical text-on-critical font-label text-label-sm tabular-nums">2</span>
+          </a>
+          <a href="../call-history/CallHistory.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">history</span><span>Call History</span></span>
+          </a>
+          <a href="../conversation-analytics/ConversationAnalytics.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">monitoring</span><span>Conversation Analytics</span></span>
+          </a>
+          <a href="../human-receptionist-inbox/HumanReceptionistInbox.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">inbox</span><span>Human Receptionist Inbox</span></span>
+            <span class="inline-flex items-center justify-center px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">5</span>
+          </a>
+          <a href="../doctor-management/DoctorManagement.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">stethoscope</span><span>Doctor Management</span></span>
+          </a>
+          <a href="../department-management/DepartmentManagement.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">domain</span><span>Department Management</span></span>
+          </a>
+          <a href="../reports/Reports.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">assessment</span><span>Reports</span></span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center justify-between px-md py-sm rounded text-on-surface-subtle hover:bg-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-md"><span class="material-symbols-outlined text-title-lg text-on-surface-muted" aria-hidden="true">settings</span><span>Settings</span></span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-lg border-t border-outline-subtle bg-surface">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-title-md text-secondary shrink-0" aria-hidden="true">verified_user</span>
+          <p class="text-body-sm text-on-surface-muted text-pretty">AI assists triage &amp; scheduling. Emergency symptoms route immediately to clinical staff.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Application Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-surface-card border-b border-outline-subtle px-lg lg:px-2xl flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-md flex-1 max-w-xl">
+          <button type="button" class="lg:hidden p-sm rounded border border-outline-subtle text-on-surface hover:bg-surface" onclick="toggleSidebar()" aria-label="Open navigation">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined text-title-lg text-on-surface-muted absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="conv-search" type="search" placeholder="Search active calls, patients, or phone numbers..." oninput="filterList()" class="w-full pl-3xl pr-lg py-sm rounded bg-surface border border-outline-subtle text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          </div>
+        </div>
+        <div class="flex items-center gap-md lg:gap-xl">
+          <div class="hidden md:flex items-center gap-sm px-md py-xs rounded-full bg-success-container text-on-success-container">
+            <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span class="font-label text-label-md">AI System: Online</span>
+          </div>
+          <div class="hidden xl:flex flex-col items-end">
+            <span class="font-label text-label-md text-dark-navy tabular-nums">Dec 11, 2026</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">06:24 AM PST</span>
+          </div>
+          <a href="../emergency-escalations/EmergencyEscalations.html" aria-label="View emergency alerts" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-card border border-outline-subtle text-on-surface hover:bg-surface-subtle">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4 h-4 px-xs rounded-full bg-critical text-on-critical font-label text-label-sm tabular-nums">4</span>
+          </a>
+          <div class="flex items-center gap-md pl-md border-l border-outline-subtle">
+            <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md shrink-0">ER</div>
+            <div class="hidden sm:flex flex-col">
+              <span class="font-title text-title-md text-dark-navy leading-tight">Dr. Elena Rostova</span>
+              <span class="text-body-sm text-on-surface-muted">Hospital Operations Lead</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 3-Panel Live AI Conversation Workspace -->
+      <main class="flex-1 p-lg lg:p-2xl flex flex-col gap-lg max-w-[1440px] w-full mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-dark-navy">Live AI Conversations</h1>
+            <p class="text-body-md text-on-surface-muted mt-xs">Monitor real-time voice &amp; chat interactions, inspect extracted patient context, or take over seamlessly.</p>
+          </div>
+          <div class="flex items-center gap-sm">
+            <a href="../human-receptionist-inbox/HumanReceptionistInbox.html" class="px-lg py-sm rounded bg-surface-card border border-outline text-on-surface font-label text-label-lg hover:bg-surface-subtle">Open Receptionist Inbox (5)</a>
+          </div>
+        </div>
+
+        <!-- 3-Column Workspace Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-lg items-start">
+
+          <!-- LEFT PANEL: Ongoing Conversations List (3 cols) -->
+          <section aria-label="Ongoing Conversations" class="xl:col-span-3 bg-surface-card border border-outline-subtle rounded-lg shadow-sm overflow-hidden flex flex-col">
+            <div class="p-lg border-b border-outline-subtle flex flex-col gap-md">
+              <div class="flex items-center justify-between">
+                <h2 class="font-title text-title-lg text-dark-navy">Active Queue</h2>
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">18 live</span>
+              </div>
+              <div class="flex flex-wrap gap-xs">
+                <button type="button" onclick="filterPriority(&#39;all&#39;, this)" class="prio-pill px-md py-xs rounded-full bg-dark-navy text-on-dark-navy font-label text-label-sm">All</button>
+                <button type="button" onclick="filterPriority(&#39;red&#39;, this)" class="prio-pill px-md py-xs rounded-full bg-critical-container text-on-critical-container font-label text-label-sm">Emergency</button>
+                <button type="button" onclick="filterPriority(&#39;ai&#39;, this)" class="prio-pill px-md py-xs rounded-full bg-surface text-on-surface font-label text-label-sm">AI Active</button>
+              </div>
+            </div>
+
+            <div id="queue-list" class="divide-y divide-outline-subtle">
+              <button type="button" data-id="PT-4821" data-prio="ai" onclick="selectConv(&#39;PT-4821&#39;, this)" class="queue-item w-full text-left p-lg bg-primary-container/40 hover:bg-surface transition-colors duration-state-change flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="font-title text-title-md text-dark-navy">Eleanor Vance</span>
+                  <span class="px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">AI Handling</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">+1 (415) 890-3412 · 04:18</span>
+                <span class="text-body-sm text-on-surface">Cardiology · Dr. S. Mehta</span>
+              </button>
+
+              <button type="button" data-id="PT-4819" data-prio="red" onclick="selectConv(&#39;PT-4819&#39;, this)" class="queue-item w-full text-left p-lg hover:bg-surface transition-colors duration-state-change flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="font-title text-title-md text-dark-navy">Arthur Pendelton</span>
+                  <span class="px-sm py-xs rounded-full bg-critical-container text-on-critical-container font-label text-label-sm">RED · Urgent</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">+1 (415) 602-9914 · 03:04</span>
+                <span class="text-body-sm text-on-critical-container">Acute chest tightness</span>
+              </button>
+
+              <button type="button" data-id="PT-4790" data-prio="yellow" onclick="selectConv(&#39;PT-4790&#39;, this)" class="queue-item w-full text-left p-lg hover:bg-surface transition-colors duration-state-change flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="font-title text-title-md text-dark-navy">Priya Nair</span>
+                  <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Handover</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">+1 (415) 742-1180 · 06:42</span>
+                <span class="text-body-sm text-on-surface">Orthopaedics MRI auth</span>
+              </button>
+
+              <button type="button" data-id="PT-4825" data-prio="ai" onclick="selectConv(&#39;PT-4825&#39;, this)" class="queue-item w-full text-left p-lg hover:bg-surface transition-colors duration-state-change flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="font-title text-title-md text-dark-navy">David Chen</span>
+                  <span class="px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">Booking</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums">+1 (415) 319-5504 · 02:51</span>
+                <span class="text-body-sm text-on-surface">Paediatrics · Dr. Morales</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- CENTER PANEL: Live Conversation & Transcription (5 cols) -->
+          <section aria-label="Live Conversation Transcript" class="xl:col-span-5 bg-surface-card border border-outline-subtle rounded-lg shadow-sm flex flex-col overflow-hidden">
+            <!-- Voice / AI Status Header -->
+            <header class="p-lg border-b border-outline-subtle flex flex-wrap items-center justify-between gap-md">
+              <div class="flex items-center gap-md">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary-container text-on-primary-container">
+                  <span class="material-symbols-outlined" aria-hidden="true">mic</span>
+                </span>
+                <div>
+                  <h2 id="center-name" class="font-title text-title-lg text-dark-navy">Eleanor Vance</h2>
+                  <p id="center-channel" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">Voice Call Active · 04:18 · Live Transcription</p>
+                </div>
+              </div>
+              <span id="center-ai-badge" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">graphic_eq</span>
+                <span>AI Processing</span>
+              </span>
+            </header>
+
+            <!-- Workflow Stage Progress Bar -->
+            <div class="px-lg py-md bg-surface border-b border-outline-subtle flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-dark-navy">Workflow Stage</span>
+                <span id="center-stage-label" class="font-label text-label-md text-primary">Checking Doctor Availability</span>
+              </div>
+              <div class="grid grid-cols-5 gap-xs">
+                <div class="h-1.5 rounded-full bg-primary"></div>
+                <div class="h-1.5 rounded-full bg-primary"></div>
+                <div class="h-1.5 rounded-full bg-primary"></div>
+                <div class="h-1.5 rounded-full bg-primary"></div>
+                <div class="h-1.5 rounded-full bg-outline-subtle"></div>
+              </div>
+            </div>
+
+            <!-- Live Transcript Feed -->
+            <div id="center-transcript" class="p-lg flex flex-col gap-md bg-surface/50 min-h-[360px]">
+              <div class="p-md rounded-lg bg-primary-container/60 border border-primary/20 self-start max-w-[90%]">
+                <span class="font-label text-label-md text-on-primary-container block mb-xs">AI Receptionist · 06:09 AM</span>
+                <p class="text-body-md text-on-surface">Good morning, St. Jude Medical Center AI Reception. How may I assist you today?</p>
+              </div>
+              <div class="p-md rounded-lg bg-surface-card border border-outline-subtle self-end max-w-[90%]">
+                <span class="font-label text-label-md text-dark-navy block mb-xs">Eleanor Vance · 06:10 AM</span>
+                <p class="text-body-md text-on-surface">Hi, I need to schedule a Cardiology follow-up with Dr. Sanjay Mehta for Tuesday morning.</p>
+              </div>
+              <div class="p-md rounded-lg bg-primary-container/60 border border-primary/20 self-start max-w-[90%]">
+                <span class="font-label text-label-md text-on-primary-container block mb-xs">AI Receptionist · 06:11 AM</span>
+                <p class="text-body-md text-on-surface">I have verified your patient profile (PT-4821) and am checking Dr. Mehta’s Tuesday morning consultation slots now.</p>
+              </div>
+            </div>
+
+            <!-- Receptionist Reply / Note Bar -->
+            <footer class="p-lg border-t border-outline-subtle bg-surface-card flex items-center gap-md">
+              <input id="manual-reply" type="text" placeholder="Type message to send as receptionist (activates after Take Over)..." class="flex-1 px-md py-sm rounded bg-surface border border-outline-subtle text-body-md text-on-surface focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <button type="button" onclick="sendManualMessage()" class="px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-dark-navy transition-colors duration-state-change">Send</button>
+            </footer>
+          </section>
+
+          <!-- RIGHT PANEL: Extracted Patient Info & Take Over Controls (4 cols) -->
+          <section aria-label="Extracted Patient Information" class="xl:col-span-4 bg-surface-card border border-outline-subtle rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+            <div class="flex items-start justify-between gap-md">
+              <div>
+                <h2 class="font-headline text-headline-md text-dark-navy">Extracted Patient Context</h2>
+                <p class="text-body-sm text-on-surface-muted mt-xs">Auto-structured by AI Receptionist</p>
+              </div>
+              <a href="../patient-management/PatientManagement.html" class="font-label text-label-md text-primary hover:underline">View Patient History</a>
+            </div>
+
+            <!-- Primary Take Over CTA -->
+            <button id="takeover-btn" type="button" onclick="takeOverConversation()" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-primary text-on-primary font-label text-label-lg hover:bg-dark-navy transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">support_agent</span>
+              <span data-design-text-token="label-lg">Take Over Conversation</span>
+            </button>
+
+            <!-- Structured Fields -->
+            <dl class="grid grid-cols-2 gap-md bg-surface rounded-lg p-lg">
+              <div>
+                <dt class="text-body-sm text-on-surface-muted">Patient Name</dt>
+                <dd id="info-name" class="font-title text-title-md text-dark-navy mt-xs">Eleanor Vance</dd>
+              </div>
+              <div>
+                <dt class="text-body-sm text-on-surface-muted">Age / Status</dt>
+                <dd id="info-age" class="font-title text-title-md text-dark-navy mt-xs">62 yrs · Existing</dd>
+              </div>
+              <div>
+                <dt class="text-body-sm text-on-surface-muted">Contact Number</dt>
+                <dd id="info-phone" class="font-mono text-mono-sm text-dark-navy tabular-nums mt-xs">+1 (415) 890-3412</dd>
+              </div>
+              <div>
+                <dt class="text-body-sm text-on-surface-muted">Department</dt>
+                <dd id="info-dept" class="font-title text-title-md text-dark-navy mt-xs">Cardiology</dd>
+              </div>
+              <div>
+                <dt class="text-body-sm text-on-surface-muted">Preferred Doctor</dt>
+                <dd id="info-doc" class="font-title text-title-md text-dark-navy mt-xs">Dr. Sanjay Mehta</dd>
+              </div>
+              <div>
+                <dt class="text-body-sm text-on-surface-muted">Preference</dt>
+                <dd id="info-pref" class="font-title text-title-md text-dark-navy mt-xs">Tuesday Morning</dd>
+              </div>
+              <div class="col-span-2">
+                <dt class="text-body-sm text-on-surface-muted">Primary Concern</dt>
+                <dd id="info-concern" class="text-body-md text-on-surface mt-xs">Routine Cardiology follow-up and blood pressure medication review.</dd>
+              </div>
+              <div>
+                <dt class="text-body-sm text-on-surface-muted">Appointment Status</dt>
+                <dd id="info-appt" class="font-label text-label-md text-on-primary-container mt-xs">Slot Check Pending</dd>
+              </div>
+              <div>
+                <dt class="text-body-sm text-on-surface-muted">Escalation Status</dt>
+                <dd id="info-esc" class="font-label text-label-md text-on-success-container mt-xs">None</dd>
+              </div>
+            </dl>
+
+            <!-- Internal Notes -->
+            <div class="flex flex-col gap-sm">
+              <label for="internal-notes" class="font-title text-title-md text-dark-navy">Internal Staff Notes</label>
+              <textarea id="internal-notes" rows="2" placeholder="Add administrative handover notes..." class="w-full rounded bg-surface border border-outline-subtle text-body-md text-on-surface p-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"></textarea>
+            </div>
+
+            <!-- Secondary Actions -->
+            <div class="grid grid-cols-3 gap-sm">
+              <button type="button" onclick="alertAction(&#39;Transferred to Desk 2&#39;)" class="px-md py-sm rounded bg-surface-card border border-outline text-on-surface font-label text-label-md hover:bg-surface-subtle">Transfer</button>
+              <button type="button" onclick="alertAction(&#39;Conversation flagged for review&#39;)" class="px-md py-sm rounded bg-warning-container text-on-warning-container font-label text-label-md hover:bg-warning/30">Flag Case</button>
+              <button type="button" onclick="alertAction(&#39;Marked as Resolved&#39;)" class="px-md py-sm rounded bg-success-container text-on-success-container font-label text-label-md hover:bg-success/20">Resolve</button>
+            </div>
+            <p id="action-feedback" class="text-body-sm text-on-secondary-container hidden"></p>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const convStore = {
+      'PT-4821': {
+        name: 'Eleanor Vance', age: '62 yrs · Existing', phone: '+1 (415) 890-3412',
+        dept: 'Cardiology', doc: 'Dr. Sanjay Mehta', pref: 'Tuesday Morning',
+        concern: 'Routine Cardiology follow-up and blood pressure medication review.',
+        appt: 'Slot Check Pending', esc: 'None', stage: 'Checking Doctor Availability',
+        channel: 'Voice Call Active · 04:18 · Live Transcription',
+        messages: [
+          { sender: 'AI Receptionist · 06:09 AM', ai: true, text: 'Good morning, St. Jude Medical Center AI Reception. How may I assist you today?' },
+          { sender: 'Eleanor Vance · 06:10 AM', ai: false, text: 'Hi, I need to schedule a Cardiology follow-up with Dr. Sanjay Mehta for Tuesday morning.' },
+          { sender: 'AI Receptionist · 06:11 AM', ai: true, text: 'I have verified your patient profile (PT-4821) and am checking Dr. Mehta’s Tuesday morning consultation slots now.' }
+        ]
+      },
+      'PT-4819': {
+        name: 'Arthur Pendelton', age: '68 yrs · Existing', phone: '+1 (415) 602-9914',
+        dept: 'Emergency / Cardiology', doc: 'ER Triage On-Call', pref: 'Immediate',
+        concern: 'Sudden chest tightness and shortness of breath.',
+        appt: 'N/A — Emergency Route', esc: 'RED — Critical Emergency', stage: 'Human Handover',
+        channel: 'Voice Call Active · 03:04 · Priority Escalation',
+        messages: [
+          { sender: 'Arthur Pendelton · 06:11 AM', ai: false, text: 'Hello, I am having tightness in my chest and it is getting harder to catch my breath.' },
+          { sender: 'AI Receptionist · 06:11 AM', ai: true, text: 'I am flagging this as an urgent medical situation right away. Please call 911 or go to the nearest Emergency Room immediately. Connecting you to our Emergency Triage Nurse now.' }
+        ]
+      },
+      'PT-4790': {
+        name: 'Priya Nair', age: '39 yrs · Existing', phone: '+1 (415) 742-1180',
+        dept: 'Orthopaedics', doc: 'Dr. R. Kulkarni', pref: 'Next Week',
+        concern: 'MRI insurance pre-authorization verification before booking.',
+        appt: 'Pending Authorization', esc: 'YELLOW — Human Assistance', stage: 'Human Handover',
+        channel: 'Voice Call Active · 06:42 · Awaiting Receptionist',
+        messages: [
+          { sender: 'Priya Nair · 06:04 AM', ai: false, text: 'Can you check if my insurance pre-authorization for my knee MRI went through?' },
+          { sender: 'AI Receptionist · 06:05 AM', ai: true, text: 'I am transferring you to our Orthopaedics billing receptionist with your context preserved.' }
+        ]
+      },
+      'PT-4825': {
+        name: 'David Chen', age: '36 yrs · New Patient', phone: '+1 (415) 319-5504',
+        dept: 'Paediatrics', doc: 'Dr. Lucia Morales', pref: 'Tomorrow 11:15 AM',
+        concern: 'Routine immunization visit for 4-year-old daughter.',
+        appt: 'Confirming Slot', esc: 'None', stage: 'Booking Appointment',
+        channel: 'Web Chat Active · 02:51 · Live Sync',
+        messages: [
+          { sender: 'David Chen · 06:01 AM', ai: false, text: 'Looking to book a routine immunization visit for my 4-year-old daughter with Dr. Morales.' },
+          { sender: 'AI Receptionist · 06:02 AM', ai: true, text: 'Dr. Lucia Morales has openings tomorrow at 9:30 AM and 11:15 AM. Which time works best for you?' }
+        ]
+      }
+    };
+
+    let activeId = 'PT-4821';
+
+    function toggleSidebar() {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+    }
+
+    function selectConv(id, btn) {
+      activeId = id;
+      document.querySelectorAll('.queue-item').forEach(el => el.classList.remove('bg-primary-container/40'));
+      btn.classList.add('bg-primary-container/40');
+      const d = convStore[id];
+      document.getElementById('center-name').textContent = d.name;
+      document.getElementById('center-channel').textContent = d.channel;
+      document.getElementById('center-stage-label').textContent = d.stage;
+      document.getElementById('info-name').textContent = d.name;
+      document.getElementById('info-age').textContent = d.age;
+      document.getElementById('info-phone').textContent = d.phone;
+      document.getElementById('info-dept').textContent = d.dept;
+      document.getElementById('info-doc').textContent = d.doc;
+      document.getElementById('info-pref').textContent = d.pref;
+      document.getElementById('info-concern').textContent = d.concern;
+      document.getElementById('info-appt').textContent = d.appt;
+      document.getElementById('info-esc').textContent = d.esc;
+      renderMessages(d.messages);
+    }
+
+    function renderMessages(msgs) {
+      document.getElementById('center-transcript').innerHTML = msgs.map(m => `
+        <div class="p-md rounded-lg ${m.ai ? 'bg-primary-container/60 border border-primary/20 self-start' : 'bg-surface-card border border-outline-subtle self-end'} max-w-[90%]">
+          <span class="font-label text-label-md ${m.ai ? 'text-on-primary-container' : 'text-dark-navy'} block mb-xs">${m.sender}</span>
+          <p class="text-body-md text-on-surface">${m.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function takeOverConversation() {
+      const d = convStore[activeId];
+      d.stage = 'Human Receptionist Active';
+      d.messages.push({ sender: 'System Handover · Now', ai: true, text: 'AI autonomous handling paused. Dr. Elena Rostova is now in control with full patient context preserved.' });
+      document.getElementById('center-stage-label').textContent = d.stage;
+      document.getElementById('center-ai-badge').innerHTML = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">support_agent</span><span>Human Active</span>';
+      renderMessages(d.messages);
+      alertAction('You have taken over this conversation. AI responses are paused.');
+    }
+
+    function sendManualMessage() {
+      const input = document.getElementById('manual-reply');
+      const txt = input.value.trim();
+      if (!txt) return;
+      convStore[activeId].messages.push({ sender: 'Dr. Elena Rostova · Now', ai: false, text: txt });
+      input.value = '';
+      renderMessages(convStore[activeId].messages);
+    }
+
+    function alertAction(msg) {
+      const el = document.getElementById('action-feedback');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function filterPriority(prio, btn) {
+      document.querySelectorAll('.prio-pill').forEach(p => {
+        p.classList.remove('bg-dark-navy', 'text-on-dark-navy');
+        p.classList.add('bg-surface', 'text-on-surface');
+      });
+      btn.classList.remove('bg-surface', 'text-on-surface');
+      btn.classList.add('bg-dark-navy', 'text-on-dark-navy');
+      document.querySelectorAll('.queue-item').forEach(item => {
+        item.classList.toggle('hidden', prio !== 'all' && item.dataset.prio !== prio);
+      });
+    }
+
+    function filterList() {
+      const q = document.getElementById('conv-search').value.toLowerCase().trim();
+      document.querySelectorAll('.queue-item').forEach(item => {
+        item.classList.toggle('hidden', q && !item.textContent.toLowerCase().includes(q));
+      });
+    }
+  </script>
+
+
+</body></html>

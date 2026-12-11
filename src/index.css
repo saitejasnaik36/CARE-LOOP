@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand & Navigation */
+  --color-dark-navy: #142B4A;
+  --color-on-dark-navy: #FFFFFF;
+
+  --color-primary: #2563EB;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #EAF2FF;
+  --color-on-primary-container: #142B4A;
+
+  /* Medical Teal — AI status & success indicators */
+  --color-secondary: #0D9488;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #E6F7F5;
+  --color-on-secondary-container: #0F524C;
+
+  /* Background & Neutral Colours */
+  --color-surface: #F5F8FC;
+  --color-on-surface: #334155;
+  --color-surface-card: #FFFFFF;
+  --color-on-surface-card: #334155;
+  --color-surface-subtle: #EAF2FF;
+  --color-on-surface-subtle: #334155;
+  --color-on-surface-muted: #64748B;
+
+  --color-outline: #CBD5E1;
+  --color-outline-subtle: #E2E8F0;
+
+  /* Alert & Priority Colours */
+  --color-critical: #DC2626;
+  --color-on-critical: #FFFFFF;
+  --color-critical-container: #FEE2E2;
+  --color-on-critical-container: #991B1B;
+
+  --color-urgent: #EA580C;
+  --color-on-urgent: #FFFFFF;
+  --color-urgent-container: #FFEDD5;
+  --color-on-urgent-container: #9A3412;
+
+  --color-warning: #EAB308;
+  --color-on-warning: #422006;
+  --color-warning-container: #FEF9C3;
+  --color-on-warning-container: #854D0E;
+
+  --color-success: #0D9488;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #E6F7F5;
+  --color-on-success-container: #0F524C;
+
+  --color-info: #2563EB;
+  --color-on-info: #FFFFFF;
+  --color-info-container: #EAF2FF;
+  --color-on-info-container: #142B4A;
+
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-headline: "Plus Jakarta Sans", sans-serif;
+  --font-title: "Plus Jakarta Sans", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+  --font-label: "DM Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #F5F8FC;
+    color: #334155;
+    font-family: var(--font-body);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

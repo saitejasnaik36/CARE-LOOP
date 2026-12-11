@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Overview Dashboard — MedCore AI Hospital Receptionist</title>
+    <meta name="description" content="Hospital operations command center for monitoring AI receptionist calls, patient triage classifications, appointments, and clinical escalations at St. Jude Medical." />
+    <meta property="og:title" content="MedCore AI Reception — St. Jude Medical" />
+    <meta property="og:description" content="Hospital operations command center for monitoring AI receptionist calls, patient triage classifications, appointments, and clinical escalations." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var ownDesc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          var proto = Object.getPrototypeOf(window);
+          var protoDesc = !ownDesc && proto ? Object.getOwnPropertyDescriptor(proto, 'fetch') : null;
+          var targetDesc = ownDesc || protoDesc;
+          if (targetDesc && targetDesc.get && !targetDesc.set && (!ownDesc || ownDesc.configurable)) {
+            var originalGetter = targetDesc.get;
+            Object.defineProperty(window, 'fetch', {
+              configurable: true,
+              enumerable: targetDesc.enumerable !== false,
+              get: function () {
+                return originalGetter.call(window);
+              },
+              set: function () {
+                // Absorb third-party extension attempts to overwrite getter-only window.fetch
+              },
+            });
+          }
+        } catch (_) {}
+
+        function isExtensionError(source, stack, message) {
+          var combined = (source || '') + ' ' + (stack || '') + ' ' + (message || '');
+          return (
+            combined.indexOf('chrome-extension://') !== -1 ||
+            combined.indexOf('moz-extension://') !== -1 ||
+            combined.indexOf('safari-extension://') !== -1 ||
+            (combined.indexOf('Cannot set property fetch') !== -1 &&
+              combined.indexOf('which has only a getter') !== -1)
+          );
+        }
+
+        window.addEventListener(
+          'error',
+          function (event) {
+            var stack = event.error && event.error.stack ? event.error.stack : '';
+            if (isExtensionError(event.filename, stack, event.message)) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+
+        window.addEventListener(
+          'unhandledrejection',
+          function (event) {
+            var reason = event.reason;
+            var msg = reason && reason.message ? reason.message : String(reason || '');
+            var stack = reason && reason.stack ? reason.stack : '';
+            if (isExtensionError('', stack, msg)) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-surface text-on-surface font-body antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

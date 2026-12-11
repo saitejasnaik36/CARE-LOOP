@@ -1,0 +1,6 @@
+{
+  "name": "MedCore AI Reception — St. Jude Medical",
+  "description": "Hospital operations command center for monitoring AI receptionist calls, triage escalations, appointments, patients, doctors, and clinical departments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
