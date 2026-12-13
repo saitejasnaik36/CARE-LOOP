@@ -355,7 +355,7 @@ export const EmergencyEscalationsScreen: React.FC = () => {
                   </button>
                 )}
 
-                {esc.tier === 'RED' && (
+                {esc.tier === 'RED' && esc.hasConversation && (
                   <button
                     type="button"
                     onClick={() => navigateToConversation(esc.patientId)}

@@ -550,6 +550,16 @@ export const INITIAL_DOCTORS: DoctorRecord[] = [
     capacityTotal: 20,
     active: true,
   },
+  {
+    id: 'DOC-6',
+    name: 'Dr. Anita Desai',
+    specialization: 'Internal Medicine',
+    department: 'General Medicine',
+    timings: '08:00 AM – 04:00 PM',
+    capacityBooked: 10,
+    capacityTotal: 18,
+    active: true,
+  },
 ];
 
 export const INITIAL_DEPARTMENTS: DepartmentRecord[] = [
@@ -557,7 +567,7 @@ export const INITIAL_DEPARTMENTS: DepartmentRecord[] = [
     id: 'DEPT-1',
     name: 'Cardiology',
     extension: 'Ext. 4100',
-    assignedDoctors: 'Assigned Doctors: Dr. S. Mehta, Dr. P. Kapoor',
+    assignedDoctors: 'Assigned Doctors: Dr. S. Mehta, Dr. M. Iyer',
     services: 'Services: ECG, Echocardiography, Cardiac Consultations',
     hours: 'Hours: Mon–Sat · 08:00 AM – 06:00 PM',
     enquiriesToday: 58,
@@ -600,6 +610,24 @@ export const INITIAL_DEPARTMENTS: DepartmentRecord[] = [
   },
   {
     id: 'DEPT-6',
+    name: 'Dermatology',
+    extension: 'Ext. 4500',
+    assignedDoctors: 'Assigned Doctors: Dr. S. Rao, Dr. N. Kapoor',
+    services: 'Services: Clinical Dermatology, Allergy Testing, Skin Screening',
+    hours: 'Hours: Mon–Sat · 09:00 AM – 05:00 PM',
+    enquiriesToday: 26,
+  },
+  {
+    id: 'DEPT-7',
+    name: 'Gynaecology',
+    extension: 'Ext. 4600',
+    assignedDoctors: 'Assigned Doctors: Dr. P. Menon, Dr. E. Carter',
+    services: 'Services: Prenatal Care, Wellness Exams, Specialist Consults',
+    hours: 'Hours: Mon–Sat · 09:00 AM – 05:30 PM',
+    enquiriesToday: 23,
+  },
+  {
+    id: 'DEPT-8',
     name: 'Emergency Department',
     extension: 'Ext. 9110',
     assignedDoctors: 'Assigned Staff: ER Triage Team & Nurse K. Alvarez',

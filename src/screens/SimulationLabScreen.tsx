@@ -120,6 +120,7 @@ export const SimulationLabScreen: React.FC = () => {
     rescheduleProposals,
     waitlist,
     simulationRuns,
+    searchQuery,
     cloudSynced,
     disconnectConversation,
     resumeRecoverySession,
@@ -145,6 +146,23 @@ export const SimulationLabScreen: React.FC = () => {
   const [showKB, setShowKB] = useState(false);
 
   const selectedScenario = SCENARIOS.find((s) => s.id === selectedId) ?? SCENARIOS[0];
+  const q = searchQuery.trim().toLowerCase();
+  const filteredScenarios = SCENARIOS.filter(
+    (sc) =>
+      !q ||
+      sc.title.toLowerCase().includes(q) ||
+      sc.tag.toLowerCase().includes(q) ||
+      sc.description.toLowerCase().includes(q) ||
+      sc.patientName.toLowerCase().includes(q)
+  );
+  const filteredKB = VERIFIED_HOSPITAL_KNOWLEDGE.filter(
+    (item) =>
+      !q ||
+      item.id.toLowerCase().includes(q) ||
+      item.category.toLowerCase().includes(q) ||
+      item.title.toLowerCase().includes(q) ||
+      item.content.toLowerCase().includes(q)
+  );
 
   const handleSelectScenario = (scenario: ScenarioTemplate) => {
     setSelectedId(scenario.id);
@@ -347,7 +365,7 @@ export const SimulationLabScreen: React.FC = () => {
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-            {VERIFIED_HOSPITAL_KNOWLEDGE.map((item) => (
+            {filteredKB.map((item) => (
               <div
                 key={item.id}
                 className="p-3.5 rounded-lg bg-surface border border-outline-subtle flex flex-col gap-1.5"
@@ -387,7 +405,12 @@ export const SimulationLabScreen: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-2.5">
-            {SCENARIOS.map((sc) => {
+            {filteredScenarios.length === 0 ? (
+              <p className="text-[13px] text-on-surface-muted p-4 bg-surface rounded-lg border border-outline-subtle">
+                No scenarios match your search query.
+              </p>
+            ) : (
+            filteredScenarios.map((sc) => {
               const active = sc.id === selectedId;
               return (
                 <button
@@ -412,8 +435,8 @@ export const SimulationLabScreen: React.FC = () => {
                     <AppIcon name={sc.icon} className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-title text-[14px] font-semibold text-dark-navy truncate">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-title text-[14px] font-semibold text-dark-navy leading-snug">
                         {sc.title}
                       </span>
                       <span className="px-2 py-0.5 rounded bg-surface-card border border-outline-subtle font-label text-[10px] font-semibold text-on-surface-muted whitespace-nowrap shrink-0">
@@ -426,7 +449,8 @@ export const SimulationLabScreen: React.FC = () => {
                   </div>
                 </button>
               );
-            })}
+            })
+            )}
           </div>
 
           {/* Incoming Event Input */}

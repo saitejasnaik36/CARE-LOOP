@@ -1,11 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useHospital } from '../context/HospitalContext';
 import { SystemSettings } from '../types/hospital';
 
 export const SettingsScreen: React.FC = () => {
-  const { settings, updateSettings, resetDemoData } = useHospital();
+  const { settings, searchQuery, updateSettings, resetDemoData } = useHospital();
   const [draft, setDraft] = useState<SystemSettings>(settings);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDraft(settings);
+  }, [settings]);
+
+  const q = searchQuery.trim().toLowerCase();
+  const matchesSetting = (...terms: string[]) =>
+    !q || terms.some((t) => t.toLowerCase().includes(q));
 
   const handleSave = () => {
     updateSettings(draft);
@@ -28,6 +36,7 @@ export const SettingsScreen: React.FC = () => {
           Escalation &amp; Safety Rules
         </h2>
 
+        {matchesSetting('immediate emergency bypass', 'chest pain', 'dyspnea', 'stroke', 'er triage') && (
         <div className="flex items-center justify-between py-2 border-b border-outline-subtle gap-4">
           <div>
             <p className="font-title text-[14px] font-semibold text-dark-navy">
@@ -47,7 +56,9 @@ export const SettingsScreen: React.FC = () => {
             className="rounded border-outline text-primary focus:ring-primary h-5 w-5 shrink-0"
           />
         </div>
+        )}
 
+        {matchesSetting('auto-preserve context on handover', 'transcript', 'human inbox') && (
         <div className="flex items-center justify-between py-2 border-b border-outline-subtle gap-4">
           <div>
             <p className="font-title text-[14px] font-semibold text-dark-navy">
@@ -67,7 +78,9 @@ export const SettingsScreen: React.FC = () => {
             className="rounded border-outline text-primary focus:ring-primary h-5 w-5 shrink-0"
           />
         </div>
+        )}
 
+        {matchesSetting('sms appointment confirmations', 'booking', 'reminders') && (
         <div className="flex items-center justify-between py-2 border-b border-outline-subtle gap-4">
           <div>
             <p className="font-title text-[14px] font-semibold text-dark-navy">
@@ -87,8 +100,12 @@ export const SettingsScreen: React.FC = () => {
             className="rounded border-outline text-primary focus:ring-primary h-5 w-5 shrink-0"
           />
         </div>
+        )}
 
+        {(matchesSetting('default human handover desk', 'desk', 'billing') ||
+          matchesSetting('target ai voice response latency', 'latency', 'ms')) && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-1">
+          {matchesSetting('default human handover desk', 'desk', 'billing') && (
           <div>
             <label htmlFor="handover-desk" className="font-title text-[14px] font-semibold text-dark-navy block mb-1">
               Default Human Handover Desk
@@ -106,6 +123,8 @@ export const SettingsScreen: React.FC = () => {
               <option>ER Triage Direct</option>
             </select>
           </div>
+          )}
+          {matchesSetting('target ai voice response latency', 'latency', 'ms') && (
           <div>
             <label htmlFor="latency-target" className="font-title text-[14px] font-semibold text-dark-navy block mb-1">
               Target AI Voice Response Latency (ms)
@@ -126,8 +145,11 @@ export const SettingsScreen: React.FC = () => {
               className="w-full rounded bg-surface border border-outline-subtle text-[14px] p-2.5 font-mono tabular-nums"
             />
           </div>
+          )}
         </div>
+        )}
 
+        {matchesSetting('mandatory emergency guidance script', '911', 'script') && (
         <div className="flex flex-col gap-2">
           <label htmlFor="er-msg" className="font-title text-[14px] font-semibold text-dark-navy">
             Mandatory Emergency Guidance Script
@@ -142,6 +164,7 @@ export const SettingsScreen: React.FC = () => {
             className="w-full rounded bg-surface border border-outline-subtle text-[14px] p-3 focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
         </div>
+        )}
 
         {savedNotice && (
           <p className="text-[13px] font-medium text-on-success-container bg-success-container px-3 py-2 rounded">

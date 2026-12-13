@@ -80,19 +80,35 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [clockText, setClockText] = useState('06:24 AM PST');
+  const [dateText, setDateText] = useState('');
+  const [clockText, setClockText] = useState('');
   const [botImgError, setBotImgError] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+    const activeLabel =
+      NAV_SECTIONS.flatMap((s) => s.items).find((i) => i.id === activeScreen)?.label ??
+      (activeScreen === 'conversation-detail' ? 'Conversation Details' : 'Overview Dashboard');
+    document.title = `${activeLabel} — MedCore AI Hospital Receptionist`;
+  }, [activeScreen]);
+
+  useEffect(() => {
     const updateClock = () => {
       const now = new Date();
+      setDateText(
+        now.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        })
+      );
       const formatted = now.toLocaleTimeString('en-US', {
         hour: '2-digit',
         minute: '2-digit',
         hour12: true,
       });
-      setClockText(`${formatted} PST`);
+      setClockText(formatted);
     };
     updateClock();
     const timer = setInterval(updateClock, 30000);
@@ -135,7 +151,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         <span
           className={`inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${
             isSelected
-              ? 'bg-primary text-on-primary'
+              ? 'bg-dark-navy text-white'
               : 'bg-white/15 text-white'
           }`}
         >
@@ -175,7 +191,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-surface text-on-surface">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-surface text-on-surface overflow-x-clip">
       {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && (
         <div
@@ -188,7 +204,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       {/* Persistent Left Sidebar Navigation */}
       <aside
         className={`fixed lg:sticky top-0 left-0 z-40 w-[268px] h-screen bg-dark-navy text-on-dark-navy border-r border-white/10 flex flex-col justify-between transition-transform duration-200 ease-out shrink-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          sidebarOpen
+            ? 'translate-x-0 visible pointer-events-auto'
+            : '-translate-x-full invisible pointer-events-none lg:translate-x-0 lg:visible lg:pointer-events-auto'
         }`}
       >
         <div className="flex flex-col min-h-0 flex-1">
@@ -282,8 +300,36 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </nav>
         </div>
 
-        {/* Sidebar Footer: AI Policy Notice */}
-        <div className="p-4 border-t border-white/10 bg-white/5 shrink-0">
+        {/* Sidebar Footer: Mobile Actions & AI Policy Notice */}
+        <div className="p-4 border-t border-white/10 bg-white/5 shrink-0 flex flex-col gap-3">
+          <div className="flex flex-col gap-2 lg:hidden">
+            <button
+              type="button"
+              onClick={() => handleNavClick('live-conversations')}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white/10 text-white text-[12px] font-semibold hover:bg-white/15"
+            >
+              <span>AI Call Bots</span>
+              <span className="font-mono text-secondary-container">{activeLiveCount} active</span>
+            </button>
+            {user ? (
+              <button
+                type="button"
+                onClick={() => void signOutUser()}
+                className="w-full text-left px-3 py-2 rounded-lg bg-white/10 text-white text-[12px] font-semibold hover:bg-white/15"
+              >
+                Sign out ({user.displayName || 'Staff'})
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={signingIn}
+                onClick={() => void signInWithGoogle()}
+                className="w-full text-left px-3 py-2 rounded-lg bg-primary text-on-primary text-[12px] font-semibold"
+              >
+                {signingIn ? 'Signing in...' : 'Sign in with Google'}
+              </button>
+            )}
+          </div>
           <div className="flex items-start gap-2.5">
             <AppIcon name="verified_user" className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
             <p className="text-[12px] leading-[17px] text-white/75">
@@ -296,7 +342,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       {/* Main Workspace Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Application Bar */}
-        <header className="sticky top-0 z-20 h-16 bg-surface-card border-b border-outline-subtle px-4 lg:px-6 flex items-center justify-between gap-3 lg:gap-4">
+        <header className="sticky top-0 z-20 min-h-16 bg-surface-card border-b border-outline-subtle px-4 lg:px-6 flex items-center justify-between gap-3 lg:gap-4">
           <div className="flex items-center gap-3 flex-1 min-w-0 max-w-xl">
             <button
               type="button"
@@ -363,7 +409,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
             <div className="hidden xl:flex flex-col items-end">
               <span className="font-label text-[12px] font-semibold text-dark-navy tabular-nums whitespace-nowrap">
-                Dec 11, 2026
+                {dateText}
               </span>
               <span className="font-mono text-[11px] text-on-surface-muted tabular-nums whitespace-nowrap">
                 {clockText}

@@ -621,7 +621,12 @@ export const LiveConversationsScreen: React.FC = () => {
             </button>
           </div>
           {actionFeedback && (
-            <p className="text-[12px] text-on-secondary-container font-medium">{actionFeedback}</p>
+            <div
+              role="status"
+              className="px-3 py-2 rounded-lg bg-secondary-container/70 border border-secondary/30 text-[12.5px] text-on-secondary-container font-medium"
+            >
+              {actionFeedback}
+            </div>
           )}
         </section>
       </div>

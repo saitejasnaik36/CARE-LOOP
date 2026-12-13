@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
 import { AppIcon } from '../components/AppIcon';
 import { useHospital } from '../context/HospitalContext';
 import { AppointmentStatus } from '../types/hospital';
@@ -38,6 +37,18 @@ export const AppointmentManagementScreen: React.FC = () => {
   const [formDept, setFormDept] = useState('Cardiology');
   const [formDoctor, setFormDoctor] = useState('Dr. Sanjay Mehta');
   const [formSlot, setFormSlot] = useState('Dec 12 · 10:30 AM');
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const deptDoctors = doctors.filter((d) => d.department === formDept);
+  const availableDoctors = deptDoctors.length > 0 ? deptDoctors : doctors;
+
+  const handleDepartmentChange = (dept: string) => {
+    setFormDept(dept);
+    const matching = doctors.filter((d) => d.department === dept);
+    if (matching.length > 0) {
+      setFormDoctor(matching[0].name);
+    }
+  };
 
   const filteredAppointments = appointments.filter((appt) => {
     const matchesStatus = statusTab === 'all' || appt.filterStatus === statusTab;
@@ -53,15 +64,20 @@ export const AppointmentManagementScreen: React.FC = () => {
   });
 
   const handleConfirmBooking = () => {
+    if (!formPatient.trim()) {
+      setFormError('Please enter a patient name before confirming.');
+      return;
+    }
     const dateKey = formSlot.startsWith('Dec 15') ? '2026-12-15' : '2026-12-12';
     addAppointment({
-      patientName: formPatient,
+      patientName: formPatient.trim(),
       department: formDept,
       doctor: formDoctor,
       dateTimeLabel: formSlot,
       dateKey,
     });
     setFormPatient('');
+    setFormError(null);
     setBookingOpen(false);
   };
 
@@ -222,28 +238,28 @@ export const AppointmentManagementScreen: React.FC = () => {
           <table className="w-full text-left border-collapse">
             <thead className="bg-surface border-b border-outline-subtle">
               <tr>
-                <th className="px-4 py-3 font-label text-[12px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
+                <th className="px-3 py-3 font-label text-[11.5px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
                   Appt ID
                 </th>
-                <th className="px-4 py-3 font-label text-[12px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
+                <th className="px-3 py-3 font-label text-[11.5px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
                   Patient
                 </th>
-                <th className="px-4 py-3 font-label text-[12px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
+                <th className="px-3 py-3 font-label text-[11.5px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
                   Contact
                 </th>
-                <th className="px-4 py-3 font-label text-[12px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
+                <th className="px-3 py-3 font-label text-[11.5px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
                   Department
                 </th>
-                <th className="px-4 py-3 font-label text-[12px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
+                <th className="px-3 py-3 font-label text-[11.5px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
                   Doctor
                 </th>
-                <th className="px-4 py-3 font-label text-[12px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
+                <th className="px-3 py-3 font-label text-[11.5px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
                   Date &amp; Time
                 </th>
-                <th className="px-4 py-3 font-label text-[12px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
+                <th className="px-3 py-3 font-label text-[11.5px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
                   Source
                 </th>
-                <th className="px-4 py-3 font-label text-[12px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
+                <th className="px-3 py-3 font-label text-[11.5px] font-semibold text-on-surface-muted uppercase whitespace-nowrap">
                   Status
                 </th>
               </tr>
@@ -258,21 +274,21 @@ export const AppointmentManagementScreen: React.FC = () => {
               ) : (
                 filteredAppointments.map((appt) => (
                   <tr key={appt.id} className="hover:bg-surface transition-colors">
-                    <td className="px-4 py-3 font-mono text-[12px] text-dark-navy tabular-nums whitespace-nowrap">
+                    <td className="px-3 py-3 font-mono text-[12px] text-dark-navy tabular-nums whitespace-nowrap">
                       {appt.id}
                     </td>
-                    <td className="px-4 py-3 font-title text-[14px] font-semibold text-dark-navy whitespace-nowrap">
+                    <td className="px-3 py-3 font-title text-[13.5px] font-semibold text-dark-navy whitespace-nowrap">
                       {appt.patientName}
                     </td>
-                    <td className="px-4 py-3 font-mono text-[12px] text-on-surface-muted tabular-nums whitespace-nowrap">
+                    <td className="px-3 py-3 font-mono text-[12px] text-on-surface-muted tabular-nums whitespace-nowrap">
                       {appt.contact}
                     </td>
-                    <td className="px-4 py-3 text-[14px] whitespace-nowrap">{appt.department}</td>
-                    <td className="px-4 py-3 text-[14px] whitespace-nowrap">{appt.doctor}</td>
-                    <td className="px-4 py-3 font-mono text-[12px] tabular-nums whitespace-nowrap">
+                    <td className="px-3 py-3 text-[13px] whitespace-nowrap">{appt.department}</td>
+                    <td className="px-3 py-3 text-[13px] whitespace-nowrap">{appt.doctor}</td>
+                    <td className="px-3 py-3 font-mono text-[12px] tabular-nums whitespace-nowrap">
                       {appt.dateTimeLabel}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <span
                         className={`px-2 py-0.5 rounded font-label text-[11px] font-semibold whitespace-nowrap ${
                           appt.source === 'AI Receptionist'
@@ -283,31 +299,25 @@ export const AppointmentManagementScreen: React.FC = () => {
                         {appt.source}
                       </span>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <div className="relative inline-flex items-center">
-                        <select
-                          aria-label={`Change status for ${appt.id}`}
-                          value={appt.status}
-                          onChange={(e) =>
-                            updateAppointmentStatus(
-                              appt.id,
-                              e.target.value as typeof appt.status
-                            )
-                          }
-                          className={`appearance-none pl-3 pr-7 py-1 rounded-full font-label text-[12px] font-semibold border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${statusBadge(
-                            appt.status
-                          )}`}
-                        >
-                          <option value="Confirmed">Confirmed</option>
-                          <option value="Pending">Pending</option>
-                          <option value="Completed">Completed</option>
-                          <option value="Cancelled">Cancelled</option>
-                        </select>
-                        <ChevronDown
-                          className="w-3.5 h-3.5 pointer-events-none absolute right-2 text-current opacity-80"
-                          aria-hidden="true"
-                        />
-                      </div>
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      <select
+                        aria-label={`Change status for ${appt.id}`}
+                        value={appt.status}
+                        onChange={(e) =>
+                          updateAppointmentStatus(
+                            appt.id,
+                            e.target.value as typeof appt.status
+                          )
+                        }
+                        className={`px-3 py-1 rounded-full font-label text-[12px] font-semibold border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${statusBadge(
+                          appt.status
+                        )}`}
+                      >
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                      </select>
                     </td>
                   </tr>
                 ))
@@ -487,15 +497,20 @@ export const AppointmentManagementScreen: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="font-label text-[12px] font-semibold text-dark-navy block mb-1">
-                  Patient Name
+                  Patient Name <span className="text-critical">*</span>
                 </label>
                 <input
                   type="text"
+                  required
                   value={formPatient}
-                  onChange={(e) => setFormPatient(e.target.value)}
+                  onChange={(e) => {
+                    setFormPatient(e.target.value);
+                    if (formError) setFormError(null);
+                  }}
                   placeholder="e.g. Elena Vance"
                   className="w-full rounded bg-surface border border-outline-subtle text-[14px] p-2"
                 />
+                {formError && <p className="text-[11.5px] text-critical mt-1">{formError}</p>}
               </div>
               <div>
                 <label className="font-label text-[12px] font-semibold text-dark-navy block mb-1">
@@ -503,7 +518,7 @@ export const AppointmentManagementScreen: React.FC = () => {
                 </label>
                 <select
                   value={formDept}
-                  onChange={(e) => setFormDept(e.target.value)}
+                  onChange={(e) => handleDepartmentChange(e.target.value)}
                   className="w-full rounded bg-surface border border-outline-subtle text-[14px] p-2"
                 >
                   <option>Cardiology</option>
@@ -522,10 +537,12 @@ export const AppointmentManagementScreen: React.FC = () => {
                   onChange={(e) => setFormDoctor(e.target.value)}
                   className="w-full rounded bg-surface border border-outline-subtle text-[14px] p-2"
                 >
-                  <option>Dr. Sanjay Mehta</option>
-                  <option>Dr. Lucia Morales</option>
-                  <option>Dr. Victor Lin</option>
-                  <option>Dr. Anita Desai</option>
+                  {availableDoctors.map((doc) => (
+                    <option key={doc.id} value={doc.name}>
+                      {doc.name}
+                      {!doc.active ? ' (On Leave)' : ''}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
@@ -546,15 +563,19 @@ export const AppointmentManagementScreen: React.FC = () => {
             <footer className="flex justify-end gap-3 pt-3 border-t border-outline-subtle">
               <button
                 type="button"
-                onClick={() => setBookingOpen(false)}
+                onClick={() => {
+                  setFormError(null);
+                  setBookingOpen(false);
+                }}
                 className="px-4 py-2 rounded bg-surface-card border border-outline font-label text-[14px] font-medium"
               >
                 Cancel
               </button>
               <button
                 type="button"
+                disabled={!formPatient.trim()}
                 onClick={handleConfirmBooking}
-                className="px-4 py-2 rounded bg-primary text-on-primary font-label text-[14px] font-medium hover:bg-dark-navy transition-colors"
+                className="px-4 py-2 rounded bg-primary text-on-primary font-label text-[14px] font-medium hover:bg-dark-navy disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 Confirm &amp; Send SMS
               </button>

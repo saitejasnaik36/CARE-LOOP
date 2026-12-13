@@ -49,7 +49,7 @@ export const VERIFIED_HOSPITAL_KNOWLEDGE: HospitalKnowledgeItem[] = [
     category: 'Departments & Specialists',
     title: 'Neurology, Orthopaedics, Paediatrics & General Medicine',
     content:
-      'Neurology (Ext. 104, Dr. Victor Lin, 10:00 AM – 05:00 PM), Orthopaedics (Ext. 105, Dr. Lucia Morales, 08:30 AM – 03:30 PM), Paediatrics (Ext. 103, Dr. Anita Desai, 09:00 AM – 05:00 PM), and General Medicine (Ext. 101, Dr. Arjun Nair, 08:00 AM – 06:00 PM).',
+      'Neurology (Ext. 4200, Dr. Victor Lin, 10:00 AM – 06:00 PM), Orthopaedics (Ext. 4300, Dr. R. Kulkarni, 08:30 AM – 05:30 PM), Paediatrics (Ext. 4400, Dr. Lucia Morales, 09:00 AM – 05:00 PM), and General Medicine (Ext. 4000, Dr. Anita Desai, 07:30 AM – 08:00 PM).',
     verifiedDate: '2026-12-10',
     sourceDoc: 'Medical Staff Roster Q4 2026',
   },
@@ -64,10 +64,11 @@ export const VERIFIED_HOSPITAL_KNOWLEDGE: HospitalKnowledgeItem[] = [
   },
 ];
 
+// Non-ASCII Devanagari/Kannada phrases must not be wrapped in \b because JS \b only matches ASCII word boundaries.
 export const EMERGENCY_RED_FLAGS: { pattern: RegExp; label: string; department: string }[] = [
-  { pattern: /\b(chest pain|chest tightness|heart attack|crushing pain|left arm pain|छाती में दर्द|ಎದೆ ನೋವು)\b/i, label: 'Acute Cardiac / Chest Pain Indicator', department: 'Emergency / Cardiology' },
-  { pattern: /\b(difficulty breathing|can'?t breathe|shortness of breath|breathless|सांस लेने में तकलीफ|ಉಸಿರಾಟದ ತೊಂದರೆ)\b/i, label: 'Acute Respiratory Distress Indicator', department: 'Emergency / Pulmonology' },
-  { pattern: /\b(unconscious|fainted|seizure|stroke|slurred speech|face drooping|बेहोश|ಪ್ರಜ್ಞೆ ತಪ್ಪಿದೆ)\b/i, label: 'Acute Neurological / Consciousness Indicator', department: 'Emergency / Neurology' },
-  { pattern: /\b(severe bleeding|heavy bleeding|hemorrhage|uncontrolled blood|बहुत खून बह रहा|ತೀವ್ರ ರಕ್ತಸ್ರಾವ)\b/i, label: 'Severe Hemorrhage Indicator', department: 'Emergency / Trauma' },
+  { pattern: /(?:\b(?:chest pain|chest tightness|heart attack|crushing pain|left arm pain)\b|छाती में दर्द|ಎದೆ ನೋವು)/i, label: 'Acute Cardiac / Chest Pain Indicator', department: 'Emergency / Cardiology' },
+  { pattern: /(?:\b(?:difficulty breathing|can'?t breathe|shortness of breath|breathless)\b|सांस लेने में तकलीफ|ಉಸಿರಾಟದ ತೊಂದರೆ)/i, label: 'Acute Respiratory Distress Indicator', department: 'Emergency / Pulmonology' },
+  { pattern: /(?:\b(?:unconscious|fainted|seizure|stroke|slurred speech|face drooping)\b|बेहोश|ಪ್ರಜ್ಞೆ ತಪ್ಪಿದೆ)/i, label: 'Acute Neurological / Consciousness Indicator', department: 'Emergency / Neurology' },
+  { pattern: /(?:\b(?:severe bleeding|heavy bleeding|hemorrhage|uncontrolled blood)\b|बहुत खून बह रहा|ತೀವ್ರ ರಕ್ತಸ್ರಾವ)/i, label: 'Severe Hemorrhage Indicator', department: 'Emergency / Trauma' },
   { pattern: /\b(suicidal|overdose|poison|anaphylaxis|swollen throat)\b/i, label: 'Critical Toxicology / Airway Safety Indicator', department: 'Emergency / Critical Care' },
 ];

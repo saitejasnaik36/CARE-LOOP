@@ -111,9 +111,11 @@ export const DepartmentEnquiriesScreen: React.FC = () => {
         matchedIds.add(deptMatch.id);
       }
       const liveCount = deptMatch ? deptMatch.enquiriesToday : base.count;
+      const extraCount = Math.max(0, liveCount - base.count);
       return {
         ...base,
         count: liveCount,
+        voiceCount: base.voiceCount + extraCount,
         extension: deptMatch?.extension ?? 'Ext. 4500',
         hours: deptMatch?.hours ?? 'Hours: Mon–Sat · 09:00 AM – 05:30 PM',
         assignedDoctors: deptMatch?.assignedDoctors ?? 'Assigned Staff: Outpatient Clinic Desk',

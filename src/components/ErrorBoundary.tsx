@@ -48,7 +48,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       if (this.props.onResetData) {
         this.props.onResetData();
       } else {
-        localStorage.removeItem('medcore_hospital_state_v1');
+        localStorage.removeItem('medcore_hospital_state_v2');
       }
     } catch {
       // ignore storage errors

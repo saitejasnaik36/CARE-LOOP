@@ -60,14 +60,12 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
-async function testConnection() {
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
+// Avoid unauthenticated Firestore reads on startup because firestore.rules denies unauthenticated access.
+auth.onAuthStateChanged((currentUser) => {
+  if (!currentUser?.emailVerified) return;
+  void getDocFromServer(doc(db, 'admins', currentUser.uid)).catch((error) => {
     if (error instanceof Error && error.message.includes('the client is offline')) {
       console.error('Please check your Firebase configuration.');
     }
-  }
-}
-
-void testConnection();
+  });
+});

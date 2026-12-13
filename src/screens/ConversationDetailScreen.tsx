@@ -168,6 +168,12 @@ export const ConversationDetailScreen: React.FC = () => {
     }
   };
 
+  const todayDateLabel = new Date().toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+
   return (
     <div className="flex flex-col gap-5">
       {/* Top Navigation Bar & Conversation Switcher */}
@@ -186,7 +192,7 @@ export const ConversationDetailScreen: React.FC = () => {
               Conversation Details — {conv.name}
             </h1>
             <p className="font-mono text-[12px] text-on-surface-muted tabular-nums mt-0.5 truncate">
-              {conv.id} · Today, Dec 11, 2026 · {conv.startDuration}
+              {conv.id} · Today, {todayDateLabel} · {conv.startDuration}
             </p>
           </div>
         </div>
@@ -300,7 +306,7 @@ export const ConversationDetailScreen: React.FC = () => {
           <div className="p-5 flex-1 flex flex-col gap-4 min-h-[380px] overflow-y-auto bg-surface/50">
             <div className="flex items-center justify-center">
               <span className="text-[11.5px] font-mono text-on-surface-muted bg-surface-card border border-outline-subtle px-3 py-1 rounded-full">
-                Dec 11, 2026 · Conversation Started {conv.startDuration.split(' · ')[0]}
+                {todayDateLabel} · Conversation Started {conv.startDuration.split(' · ')[0]}
               </span>
             </div>
 

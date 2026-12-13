@@ -12,6 +12,7 @@ export const OverviewScreen: React.FC = () => {
     activeLiveCount,
     appointmentsBookedToday,
     pendingRequestsCount,
+    pendingInboxCount,
     humanEscalationsCount,
     activeEmergencyCount,
     openConversationDetail,
@@ -19,6 +20,18 @@ export const OverviewScreen: React.FC = () => {
   } = useHospital();
 
   const [statusFilter, setStatusFilter] = useState<ConversationStatusFilter>('all');
+  const openMonitorCount = conversations.filter((c) => !c.isResolved).length;
+  const generalEnquiryCount = 99;
+  const followUpCount = 38;
+  const humanAssistCount = 19;
+  const urgentCount = 14;
+  const classifiedTotal =
+    appointmentsBookedToday +
+    generalEnquiryCount +
+    followUpCount +
+    humanAssistCount +
+    urgentCount +
+    activeEmergencyCount;
 
   const filteredConversations = conversations.filter((conv) => {
     const matchesStatus = statusFilter === 'all' || conv.statusFilter === statusFilter;
@@ -61,7 +74,7 @@ export const OverviewScreen: React.FC = () => {
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
-            onClick={() => openConversationDetail('PT-4819')}
+            onClick={() => setActiveScreen('emergencies')}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-critical text-on-critical font-label text-[14px] font-medium hover:bg-on-critical-container transition-colors whitespace-nowrap shrink-0"
           >
             <AppIcon name="warning" className="w-4 h-4" />
@@ -105,7 +118,9 @@ export const OverviewScreen: React.FC = () => {
             <p className="font-display text-[30px] leading-[36px] font-bold tracking-[-0.5px] text-dark-navy tabular-nums">
               {activeLiveCount}
             </p>
-            <p className="text-[12px] text-on-surface-muted mt-1">14 Voice · 4 Chat</p>
+            <p className="text-[12px] text-on-surface-muted mt-1">
+              {openMonitorCount} active in live monitor
+            </p>
           </div>
         </article>
 
@@ -139,7 +154,7 @@ export const OverviewScreen: React.FC = () => {
             <p className="font-display text-[30px] leading-[36px] font-bold tracking-[-0.5px] text-dark-navy tabular-nums">
               {pendingRequestsCount}
             </p>
-            <p className="text-[12px] text-on-surface-muted mt-1">3 awaiting slot check</p>
+            <p className="text-[12px] text-on-surface-muted mt-1">Awaiting slot confirmation</p>
           </div>
         </article>
 
@@ -156,7 +171,9 @@ export const OverviewScreen: React.FC = () => {
             <p className="font-display text-[30px] leading-[36px] font-bold tracking-[-0.5px] text-dark-navy tabular-nums">
               {humanEscalationsCount}
             </p>
-            <p className="text-[12px] text-on-warning-container mt-1">5 in receptionist inbox</p>
+            <p className="text-[12px] text-on-warning-container mt-1">
+              {pendingInboxCount} pending in receptionist inbox
+            </p>
           </div>
         </article>
 
@@ -330,7 +347,7 @@ export const OverviewScreen: React.FC = () => {
               Patient Request Classification
             </h2>
             <p className="text-[12px] text-on-surface-muted mt-1">
-              Automated AI intent categorization across today&apos;s {totalCallsToday} interactions.
+              Automated AI intent categorization across today&apos;s {classifiedTotal} interactions.
             </p>
           </div>
 
@@ -348,7 +365,7 @@ export const OverviewScreen: React.FC = () => {
               {
                 label: 'General Enquiry',
                 sub: 'Timings, doctors & facilities',
-                count: 94,
+                count: generalEnquiryCount,
                 dot: 'bg-secondary',
                 bg: 'bg-surface',
                 text: 'text-dark-navy',
@@ -357,7 +374,7 @@ export const OverviewScreen: React.FC = () => {
               {
                 label: 'Follow-up Requests',
                 sub: 'Existing appointment status',
-                count: 38,
+                count: followUpCount,
                 dot: 'bg-info',
                 bg: 'bg-surface',
                 text: 'text-dark-navy',
@@ -366,7 +383,7 @@ export const OverviewScreen: React.FC = () => {
               {
                 label: 'Human Assistance Required',
                 sub: 'Requested live receptionist',
-                count: 19,
+                count: humanAssistCount,
                 dot: 'bg-warning',
                 bg: 'bg-surface',
                 text: 'text-dark-navy',
@@ -375,7 +392,7 @@ export const OverviewScreen: React.FC = () => {
               {
                 label: 'Urgent Attention',
                 sub: 'Concerning symptoms reported',
-                count: 14,
+                count: urgentCount,
                 dot: 'bg-urgent',
                 bg: 'bg-urgent-container/70',
                 text: 'text-on-urgent-container',

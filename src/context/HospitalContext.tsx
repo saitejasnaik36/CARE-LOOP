@@ -184,6 +184,15 @@ function nowTimeStr(): string {
   return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+function getNextAppointmentId(appointments: AppointmentRecord[]): string {
+  const maxNum = appointments.reduce((max, appt) => {
+    const match = /^APT-(\d+)$/.exec(appt.id);
+    const num = match ? Number(match[1]) : 0;
+    return num > max ? num : max;
+  }, 3014);
+  return `APT-${maxNum + 1}`;
+}
+
 function loadInitialState(): HospitalState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -894,17 +903,17 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         a.doctor === docRecord.name && (a.status === 'Confirmed' || a.status === 'Pending')
     );
 
-    const alternativeDoctor =
-      state.doctors.find(
-        (d) =>
-          d.id !== docRecord.id &&
-          d.active &&
-          d.department === docRecord.department &&
-          d.capacityBooked < d.capacityTotal
-      ) ??
-      state.doctors.find(
-        (d) => d.id !== docRecord.id && d.active && d.capacityBooked < d.capacityTotal
-      );
+    const alternativeDoctor = state.doctors.find(
+      (d) =>
+        d.id !== docRecord.id &&
+        d.active &&
+        d.department === docRecord.department &&
+        d.capacityBooked < d.capacityTotal
+    );
+
+    const suggestedDoctorName = alternativeDoctor
+      ? alternativeDoctor.name
+      : `On-Call ${docRecord.department} Specialist`;
 
     const fallbackSlots = ['Dec 12 · 01:30 PM', 'Dec 15 · 11:00 AM', 'Dec 16 · 10:00 AM'];
 
@@ -914,7 +923,7 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       patientName: appt.patientName,
       originalDoctor: docRecord.name,
       originalSlot: appt.dateTimeLabel,
-      suggestedDoctor: alternativeDoctor ? alternativeDoctor.name : 'Dr. Meera Iyer',
+      suggestedDoctor: suggestedDoctorName,
       suggestedSlot: fallbackSlots[idx % fallbackSlots.length],
       department: appt.department,
       status: 'pending-confirmation',
@@ -925,7 +934,7 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       timestamp: nowTimeStr(),
       actionType: 'AUTONOMOUS_RECOVERY_TRIGGERED',
       patientId: proposals[0]?.appointmentId ?? doctorId,
-      reason: `${docRecord.name} marked unavailable. Identified ${proposals.length} affected patient(s) and generated alternative slot offers with ${alternativeDoctor?.name ?? 'on-call specialist'}.`,
+      reason: `${docRecord.name} marked unavailable. Identified ${proposals.length} affected patient(s) in ${docRecord.department} and generated alternative slot offers with ${suggestedDoctorName}.`,
       source: 'Autonomous Scheduling Algorithm + Staff Roster',
       executionStatus: 'executed',
       syncedToCloud: Boolean(verifiedUid),
@@ -1128,7 +1137,7 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
 
     const newAppt: AppointmentRecord = {
-      id: `APT-${3015 + state.appointments.length}`,
+      id: getNextAppointmentId(state.appointments),
       patientName: entry.patientName,
       contact: '+1 (415) 555-0199',
       department: entry.department,
@@ -1154,6 +1163,11 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setState((prev) => ({
       ...prev,
       appointments: [newAppt, ...prev.appointments],
+      departments: prev.departments.map((d) =>
+        d.name.toLowerCase() === entry.department.toLowerCase()
+          ? { ...d, enquiriesToday: d.enquiriesToday + 1 }
+          : d
+      ),
       waitlist: prev.waitlist.map((w) =>
         w.id === entryId ? { ...w, status: 'booked', syncedToCloud: Boolean(verifiedUid) } : w
       ),
@@ -1369,6 +1383,67 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
 
     setState((prev) => {
+      const shouldCreateConv = aiResult.emergencyDetected || aiResult.hallucinationBlocked;
+      const newConversation: LiveConversation | null = shouldCreateConv
+        ? {
+            id: patientId,
+            name: patientName,
+            ageStatus: 'Simulated Caller',
+            phone: '+1 (415) 555-0191',
+            department: aiResult.emergencyDetected ? 'Emergency / Triage' : 'General Reception',
+            doctor: aiResult.emergencyDetected ? 'ER Triage On-Call' : 'Desk 2 Receptionist',
+            preference: aiResult.emergencyDetected ? 'Immediate' : 'Human Verification',
+            concern: incomingEvent,
+            summary: aiResult.englishSummary,
+            appointmentStatus: aiResult.emergencyDetected
+              ? 'N/A — Emergency Route'
+              : 'Pending Verification',
+            escalationStatus: aiResult.emergencyDetected
+              ? 'RED — Critical Emergency'
+              : 'YELLOW — Unverified Info Handover',
+            stage: aiResult.emergencyDetected
+              ? 'Emergency Bypass Active'
+              : 'Transferred (Unverified Info)',
+            stageStep: 5,
+            channel: `Simulation Sandbox · ${aiResult.detectedLanguage}`,
+            channelShort: 'Simulation',
+            startDuration: `${nowTimeStr()} · 00:15`,
+            aiStatusText: aiResult.emergencyDetected
+              ? 'Safety Guidance Sent'
+              : 'Transferred to Desk 2',
+            statusFilter: aiResult.emergencyDetected ? 'emergency' : 'handover',
+            queuePriority: aiResult.emergencyDetected ? 'red' : 'yellow',
+            badgeLabel: aiResult.emergencyDetected ? 'Emergency Escalated' : 'KB Guard → Human',
+            badgeVariant: aiResult.emergencyDetected ? 'critical' : 'warning',
+            priorityLabel: aiResult.emergencyDetected
+              ? 'RED — Critical Emergency'
+              : 'YELLOW — Human Assistance',
+            priorityClass: aiResult.emergencyDetected ? 'text-critical' : 'text-on-warning-container',
+            isHumanActive: false,
+            detectedLanguage: aiResult.detectedLanguage,
+            englishSummary: aiResult.englishSummary,
+            staffNotes: `Generated from Simulation Lab (${simId}).`,
+            messages: [
+              {
+                id: `m-sim-pt-${Date.now()}`,
+                sender: `${patientName} (${aiResult.detectedLanguage}) · Now`,
+                isAI: false,
+                text: incomingEvent,
+                language: aiResult.detectedLanguage,
+              },
+              {
+                id: `m-sim-ai-${Date.now() + 1}`,
+                sender: `MedCore AI (${aiResult.detectedLanguage}) · Now`,
+                isAI: true,
+                text: aiResult.replyToPatient,
+                language: aiResult.detectedLanguage,
+                englishSummary: aiResult.englishSummary,
+                citedSource: aiResult.citedSource,
+              },
+            ],
+          }
+        : null;
+
       const nextEscalations = aiResult.emergencyDetected
         ? [
             {
@@ -1392,7 +1467,7 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               assignedStaff: 'Nurse K. Alvarez (ER)',
               statusText: 'Awaiting Staff Acknowledgment',
               resolved: false,
-              hasConversation: false,
+              hasConversation: true,
             },
             ...prev.escalations,
           ]
@@ -1410,6 +1485,7 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               reason: `Blocked unverified answer for: "${incomingEvent.slice(0, 100)}"`,
               aiSummary: `AI English Summary: ${aiResult.englishSummary}`,
               state: 'Pending' as const,
+              hasLiveCall: true,
             },
             ...prev.inboxTasks,
           ]
@@ -1438,6 +1514,7 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
       return {
         ...prev,
+        conversations: newConversation ? [newConversation, ...prev.conversations] : prev.conversations,
         escalations: nextEscalations,
         inboxTasks: nextInbox,
         notifications: nextNotifications,
@@ -1469,32 +1546,40 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     dateKey,
     source = 'Human Desk',
   }) => {
-    const cleanName = patientName.trim() || 'Elena Vance';
-    const nextNum = 3014 + state.appointments.length;
-    const newAppt: AppointmentRecord = {
-      id: `APT-${nextNum}`,
-      patientName: cleanName,
-      contact: '+1 (415) 555-0192',
-      department,
-      doctor,
-      dateKey,
-      dateTimeLabel,
-      source,
-      status: 'Confirmed',
-      filterStatus: 'Upcoming',
-    };
+    const cleanName = patientName.trim();
+    if (!cleanName) return;
 
-    setState((prev) => ({
-      ...prev,
-      appointments: [newAppt, ...prev.appointments],
-      activities: prependActivity(
-        prev.activities,
-        'Appointment successfully booked',
-        `${cleanName} scheduled with ${doctor} (${department}) · ${dateTimeLabel}.`,
-        'check_circle',
-        'success'
-      ),
-    }));
+    setState((prev) => {
+      const newAppt: AppointmentRecord = {
+        id: getNextAppointmentId(prev.appointments),
+        patientName: cleanName,
+        contact: '+1 (415) 555-0192',
+        department,
+        doctor,
+        dateKey,
+        dateTimeLabel,
+        source,
+        status: 'Confirmed',
+        filterStatus: 'Upcoming',
+      };
+
+      return {
+        ...prev,
+        appointments: [newAppt, ...prev.appointments],
+        departments: prev.departments.map((d) =>
+          d.name.toLowerCase() === department.toLowerCase()
+            ? { ...d, enquiriesToday: d.enquiriesToday + 1 }
+            : d
+        ),
+        activities: prependActivity(
+          prev.activities,
+          'Appointment successfully booked',
+          `${cleanName} scheduled with ${doctor} (${department}) · ${dateTimeLabel}.`,
+          'check_circle',
+          'success'
+        ),
+      };
+    });
   };
 
   const updateAppointmentStatus = (id: string, status: AppointmentRecord['status']) => {
@@ -1693,9 +1778,8 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const match = state.conversations.find(
       (c) => c.id.toLowerCase() === queryLower || c.name.toLowerCase() === queryLower
     );
-    if (match) {
-      setSelectedConversationId(match.id);
-    }
+    if (!match) return;
+    setSelectedConversationId(match.id);
     if (activeScreen !== 'conversation-detail') {
       setPreviousScreen(activeScreen);
     }
@@ -1729,16 +1813,19 @@ export const HospitalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     (e) => !e.resolved && (e.tier === 'RED' || e.tier === 'ORANGE')
   ).length;
   const activeEmergencyCount = unresolvedHighUrgency;
-  const pendingInboxCount = 3 + state.inboxTasks.filter((t) => t.state === 'Pending').length;
+  const pendingInboxCount = state.inboxTasks.filter((t) => t.state === 'Pending').length;
   const resolvedConvs = state.conversations.filter((c) => c.isResolved).length;
-  const activeLiveCount = Math.max(0, 18 - resolvedConvs);
+  const extraConvs = Math.max(0, state.conversations.length - INITIAL_CONVERSATIONS.length);
+  const activeLiveCount = Math.max(0, 18 + extraConvs - resolvedConvs);
   const extraAppointments = Math.max(0, state.appointments.length - INITIAL_APPOINTMENTS.length);
   const totalCallsToday = 284 + extraAppointments;
   const appointmentsBookedToday = 112 + extraAppointments;
-  const pendingRequestsCount =
-    8 + state.appointments.filter((a) => a.filterStatus === 'Pending').length;
-  const humanEscalationsCount =
-    5 + state.inboxTasks.filter((t) => t.state === 'Pending').length;
+  const pendingRequestsCount = state.appointments.filter(
+    (a) => a.filterStatus === 'Pending'
+  ).length;
+  const humanEscalationsCount = state.inboxTasks.filter(
+    (t) => t.state !== 'Completed'
+  ).length;
   const disconnectedSessionsCount = state.recoverySessions.filter(
     (s) => s.status === 'disconnected'
   ).length;
