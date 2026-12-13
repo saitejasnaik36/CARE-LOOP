@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useHospital } from '../context/HospitalContext';
 import { NavScreenId } from '../types/hospital';
 import { AppIcon } from './AppIcon';
+import aiCallBotImage from '../assets/images/ai_call_bot_1797000806755.jpg';
 
 interface NavItem {
   id: NavScreenId;
@@ -80,6 +81,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [clockText, setClockText] = useState('06:24 AM PST');
+  const [botImgError, setBotImgError] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -330,13 +332,18 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 title="View Live AI Call Bots"
                 className="group flex items-center gap-2.5 pr-3 pl-1 py-1 rounded-full bg-surface hover:bg-secondary-container/60 border border-outline-subtle transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
               >
-                <div className="relative w-9 h-9 rounded-full overflow-hidden ring-2 ring-secondary/30 bg-secondary-container shrink-0">
-                  <img
-                    src="/src/assets/images/ai_call_bot_1797000806755.jpg"
-                    alt="MedCore AI Call Bot mascot"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover scale-110 group-hover:scale-115 transition-transform duration-200"
-                  />
+                <div className="relative w-9 h-9 rounded-full overflow-hidden ring-2 ring-secondary/30 bg-secondary-container shrink-0 flex items-center justify-center">
+                  {!botImgError ? (
+                    <img
+                      src={aiCallBotImage}
+                      alt="MedCore AI Call Bot mascot"
+                      referrerPolicy="no-referrer"
+                      onError={() => setBotImgError(true)}
+                      className="w-full h-full object-cover scale-110 group-hover:scale-115 transition-transform duration-200"
+                    />
+                  ) : (
+                    <AppIcon name="smart_toy" className="w-5 h-5 text-secondary" />
+                  )}
                 </div>
                 <div className="flex flex-col items-start leading-tight">
                   <span className="font-label text-[12px] font-semibold text-dark-navy whitespace-nowrap">
